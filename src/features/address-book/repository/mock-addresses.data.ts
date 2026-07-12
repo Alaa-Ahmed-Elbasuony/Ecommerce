@@ -1,0 +1,36 @@
+import type { AddressApiResponse } from "@/features/address-book/schemas";
+
+export const MOCK_ADDRESSES_SEED: AddressApiResponse[] = [
+  {
+    id: "addr-001",
+    firstName: "John",
+    lastName: "Doe",
+    phone: "+201234567890",
+    country: "Egypt",
+    state: "Cairo",
+    city: "Nasr City",
+    street: "Abbas El Akkad Street",
+    building: "12",
+    apartment: "4B",
+    postalCode: "11371",
+    label: "home",
+    isDefaultShipping: true,
+    isDefaultBilling: true,
+  },
+  {
+    id: "addr-002",
+    firstName: "John",
+    lastName: "Doe",
+    phone: "+201112223344",
+    country: "Egypt",
+    state: "Giza",
+    city: "6th of October",
+    street: "Central Axis Road",
+    building: "Office Tower 3",
+    apartment: null,
+    postalCode: "12573",
+    label: "work",
+    isDefaultShipping: false,
+    isDefaultBilling: false,
+  },
+];

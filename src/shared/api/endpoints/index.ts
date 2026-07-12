@@ -1,0 +1,11 @@
+export { ADDRESS_BOOK_ENDPOINTS } from "@/shared/api/endpoints/address-book.endpoints";
+export { AUTH_ENDPOINTS } from "@/shared/api/endpoints/auth.endpoints";
+export { CART_ENDPOINTS } from "@/shared/api/endpoints/cart.endpoints";
+export { CATEGORIES_ENDPOINTS } from "@/shared/api/endpoints/categories.endpoints";
+export { CHECKOUT_ENDPOINTS } from "@/shared/api/endpoints/checkout.endpoints";
+export { ORDERS_ENDPOINTS } from "@/shared/api/endpoints/orders.endpoints";
+export { PROFILE_ENDPOINTS } from "@/shared/api/endpoints/profile.endpoints";
+export { PRODUCTS_ENDPOINTS } from "@/shared/api/endpoints/products.endpoints";
+export { REVIEWS_ENDPOINTS } from "@/shared/api/endpoints/reviews.endpoints";
+export { WISHLIST_ENDPOINTS } from "@/shared/api/endpoints/wishlist.endpoints";
+export { RECENTLY_VIEWED_ENDPOINTS } from "@/shared/api/endpoints/recently-viewed.endpoints";

@@ -1,0 +1,30 @@
+export {
+  addressApiResponseSchema,
+  addressApartmentSchema,
+  addressBuildingSchema,
+  addressCitySchema,
+  addressCountrySchema,
+  addressFirstNameSchema,
+  addressFormSchema,
+  addressLabelSchema,
+  addressLastNameSchema,
+  addressListApiResponseSchema,
+  addressPhoneSchema,
+  addressPostalCodeSchema,
+  addressStateSchema,
+  addressStreetSchema,
+  createAddressApiRequestSchema,
+  createAddressRequestSchema,
+  setDefaultAddressRequestSchema,
+  updateAddressApiRequestSchema,
+  updateAddressRequestSchema,
+} from "@/features/address-book/schemas/address.schema";
+
+export type {
+  AddressApiResponse,
+  AddressFormValues,
+  AddressListApiResponse,
+  CreateAddressApiRequest,
+  SetDefaultAddressApiRequest,
+  UpdateAddressApiRequest,
+} from "@/features/address-book/schemas/address.schema";

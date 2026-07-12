@@ -1,0 +1,16 @@
+export { AboutErrorState } from "@/features/about/components/about-error-state";
+export { AboutHero } from "@/features/about/components/about-hero";
+export { AboutPageContent } from "@/features/about/components/about-page-content";
+export { AboutSkeleton } from "@/features/about/components/about-skeleton";
+export { CompanyStory } from "@/features/about/components/company-story";
+export { ContactCTA } from "@/features/about/components/contact-cta";
+export { CoreValues } from "@/features/about/components/core-values";
+export { FaqAccordion } from "@/features/about/components/faq-accordion";
+export type { FaqAccordionItem } from "@/features/about/components/faq-accordion";
+export { FAQSection } from "@/features/about/components/faq-section";
+export { MissionSection } from "@/features/about/components/mission-section";
+export { StatisticCard, StatisticsSection } from "@/features/about/components/statistics-section";
+export { TeamSection } from "@/features/about/components/team-section";
+export { TimelineSection } from "@/features/about/components/timeline-section";
+export { VisionSection } from "@/features/about/components/vision-section";
+export { WhyChooseUs } from "@/features/about/components/why-choose-us";
