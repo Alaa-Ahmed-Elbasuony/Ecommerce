@@ -5,12 +5,19 @@ const emptyAddress = {
   lastName: "",
   email: "",
   phone: "",
+  country: "",
+  state: "",
+  city: "",
+  postalCode: "",
   addressLine1: "",
   addressLine2: "",
-  city: "",
-  state: "",
-  postalCode: "",
-  country: "",
+};
+
+const emptyPaymentDetails = {
+  cardholderName: "",
+  cardNumber: "",
+  expiry: "",
+  cvv: "",
 };
 
 export const checkoutDefaultValues: CheckoutFormValues = {
@@ -19,6 +26,7 @@ export const checkoutDefaultValues: CheckoutFormValues = {
   sameAsShipping: true,
   deliveryMethodId: "standard",
   paymentMethodId: "card",
+  paymentDetails: { ...emptyPaymentDetails },
 };
 
 type PartialCheckoutFormValues = {
@@ -27,6 +35,7 @@ type PartialCheckoutFormValues = {
   sameAsShipping?: boolean;
   deliveryMethodId?: string;
   paymentMethodId?: string;
+  paymentDetails?: Partial<CheckoutFormValues["paymentDetails"]>;
 };
 
 export function resolveCheckoutFormValues(
@@ -44,5 +53,9 @@ export function resolveCheckoutFormValues(
     sameAsShipping: values?.sameAsShipping ?? true,
     deliveryMethodId: values?.deliveryMethodId ?? "standard",
     paymentMethodId: values?.paymentMethodId ?? "card",
+    paymentDetails: {
+      ...checkoutDefaultValues.paymentDetails,
+      ...values?.paymentDetails,
+    },
   };
 }

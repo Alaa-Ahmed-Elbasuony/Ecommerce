@@ -27,7 +27,8 @@ function AddressCard({ title, address, className }: AddressCardProps) {
         <p>{address.addressLine1}</p>
         {address.addressLine2 ? <p>{address.addressLine2}</p> : null}
         <p>
-          {address.city}, {address.state} {address.postalCode}
+          {address.city}
+          {address.state ? `, ${address.state}` : ""} {address.postalCode}
         </p>
         <p>{address.country}</p>
       </address>

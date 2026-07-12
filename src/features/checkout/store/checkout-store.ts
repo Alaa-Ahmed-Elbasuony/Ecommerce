@@ -1,0 +1,98 @@
+"use client";
+
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+import {
+  CHECKOUT_STEPS,
+  type CheckoutStepId,
+} from "@/features/checkout/constants";
+import type { CheckoutFormValues } from "@/features/checkout/schemas";
+import type { PlaceOrderResult } from "@/features/checkout/types";
+import { checkoutDefaultValues } from "@/features/checkout/utils/checkout-defaults";
+
+export const CHECKOUT_STORAGE_KEY = "ecommerce:checkout";
+
+type CheckoutStoreState = {
+  currentStep: CheckoutStepId;
+  formValues: CheckoutFormValues;
+  completedSteps: CheckoutStepId[];
+  lastOrderResult: PlaceOrderResult | null;
+  setCurrentStep: (step: CheckoutStepId) => void;
+  markStepComplete: (step: CheckoutStepId) => void;
+  setFormValues: (values: Partial<CheckoutFormValues>) => void;
+  resetCheckout: () => void;
+  setLastOrderResult: (result: PlaceOrderResult | null) => void;
+};
+
+const initialState = {
+  currentStep: "shipping" as CheckoutStepId,
+  formValues: checkoutDefaultValues,
+  completedSteps: [] as CheckoutStepId[],
+  lastOrderResult: null as PlaceOrderResult | null,
+};
+
+export const useCheckoutStore = create<CheckoutStoreState>()(
+  persist(
+    (set, get) => ({
+      ...initialState,
+      setCurrentStep: (step) => set({ currentStep: step }),
+      markStepComplete: (step) => {
+        const { completedSteps } = get();
+
+        if (completedSteps.includes(step)) {
+          return;
+        }
+
+        set({ completedSteps: [...completedSteps, step] });
+      },
+      setFormValues: (values) =>
+        set((state) => ({
+          formValues: {
+            ...state.formValues,
+            ...values,
+            shippingAddress: {
+              ...state.formValues.shippingAddress,
+              ...values.shippingAddress,
+            },
+            billingAddress: {
+              ...state.formValues.billingAddress,
+              ...values.billingAddress,
+            },
+            paymentDetails: values.paymentDetails
+              ? {
+                  ...state.formValues.paymentDetails,
+                  ...values.paymentDetails,
+                }
+              : state.formValues.paymentDetails,
+          },
+        })),
+      resetCheckout: () =>
+        set({
+          currentStep: "shipping",
+          formValues: checkoutDefaultValues,
+          completedSteps: [],
+        }),
+      setLastOrderResult: (result) => set({ lastOrderResult: result }),
+    }),
+    {
+      name: CHECKOUT_STORAGE_KEY,
+      partialize: (state) => ({
+        currentStep: state.currentStep,
+        formValues: state.formValues,
+        completedSteps: state.completedSteps,
+      }),
+    },
+  ),
+);
+
+export function getStepIndex(step: CheckoutStepId): number {
+  return CHECKOUT_STEPS.indexOf(step);
+}
+
+export function isStepComplete(
+  step: CheckoutStepId,
+  completedSteps: CheckoutStepId[],
+): boolean {
+  return completedSteps.includes(step);
+}

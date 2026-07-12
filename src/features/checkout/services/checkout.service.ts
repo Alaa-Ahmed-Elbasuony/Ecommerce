@@ -1,4 +1,5 @@
 import { DELIVERY_METHODS, PAYMENT_METHODS } from "@/features/checkout/constants";
+import { paymentApi } from "@/features/checkout/api/payment.api";
 import { checkoutRepository } from "@/features/checkout/repository";
 import {
   checkoutFormSchema,
@@ -28,6 +29,17 @@ export class CheckoutService {
     const validated = this.validateCheckoutInput(input);
 
     try {
+      const summary = await this.repository.getCheckoutSummary(validated);
+
+      if (validated.paymentMethodId !== "cod") {
+        await paymentApi.processPayment({
+          paymentMethodId: validated.paymentMethodId,
+          paymentDetails: validated.paymentDetails,
+          amount: summary.total,
+          currency: summary.currency,
+        });
+      }
+
       return await this.repository.placeOrder(validated);
     } catch (error) {
       if (error instanceof CheckoutBusinessError) {

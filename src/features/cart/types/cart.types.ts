@@ -17,6 +17,8 @@ export type CartItem = {
   unitPrice: number;
   totalPrice: number;
   stockStatus: StockStatus;
+  color?: string;
+  size?: string;
 };
 
 export type Cart = {

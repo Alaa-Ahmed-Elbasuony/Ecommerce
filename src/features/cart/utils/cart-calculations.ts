@@ -28,6 +28,11 @@ export function buildCartItemFromProduct(
   quantity: number,
   itemId?: string,
 ): CartItem {
+  const colorVariant = product.variants.find((variant) => variant.type === "color");
+  const sizeVariant = product.variants.find((variant) => variant.type === "size");
+  const defaultColor = colorVariant?.options.find((option) => option.available)?.label;
+  const defaultSize = sizeVariant?.options.find((option) => option.available)?.label;
+
   return {
     id: itemId ?? createCartItemId(product.id),
     productId: product.id,
@@ -39,6 +44,8 @@ export function buildCartItemFromProduct(
     unitPrice: product.price,
     totalPrice: roundCurrency(product.price * quantity),
     stockStatus: product.stockStatus,
+    color: defaultColor,
+    size: defaultSize,
   };
 }
 

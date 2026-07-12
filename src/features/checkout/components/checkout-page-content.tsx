@@ -2,42 +2,47 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
-import { FormProvider, useForm, useWatch } from "react-hook-form";
+import { useRouter } from "next/navigation";
+import { useCallback, useMemo, useState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
 
-import { Button } from "@/components/ui/button";
-import { BillingAddressForm } from "@/features/checkout/components/billing-address-form";
-import { CheckoutError } from "@/features/checkout/components/checkout-error";
+import { BillingForm } from "@/features/checkout/components/billing-form";
+import { CheckoutButtons } from "@/features/checkout/components/checkout-buttons";
 import { CheckoutLayout } from "@/features/checkout/components/checkout-layout";
-import { CheckoutProgress } from "@/features/checkout/components/checkout-progress";
+import { CheckoutStepper } from "@/features/checkout/components/checkout-stepper";
 import {
   CheckoutSkeleton,
   OrderSummarySkeleton,
 } from "@/features/checkout/components/checkout-skeleton";
-import { DeliveryMethodSelector } from "@/features/checkout/components/delivery-method-selector";
-import { OrderSummary } from "@/features/checkout/components/order-summary";
-import { PaymentMethodSelector } from "@/features/checkout/components/payment-method-selector";
+import { OrderSummarySidebar } from "@/features/checkout/components/order-summary-sidebar";
+import { PaymentForm } from "@/features/checkout/components/payment-form";
 import { PlaceOrderButton } from "@/features/checkout/components/place-order-button";
-import { ShippingAddressForm } from "@/features/checkout/components/shipping-address-form";
-import { SuccessPlaceholder } from "@/features/checkout/components/success-placeholder";
+import { ShippingForm } from "@/features/checkout/components/shipping-form";
 import {
   CHECKOUT_LABELS,
+  CHECKOUT_ROUTES,
   CHECKOUT_STEPS,
   type CheckoutStepId,
 } from "@/features/checkout/constants";
-import { useCheckoutSummary, usePlaceOrder } from "@/features/checkout/hooks";
+import {
+  useCheckoutPersistence,
+  usePreventAccidentalRefresh,
+} from "@/features/checkout/hooks/use-checkout-persistence";
+import { usePlaceOrder } from "@/features/checkout/hooks";
 import {
   checkoutFormSchema,
   type CheckoutFormValues,
 } from "@/features/checkout/schemas";
-import type { PlaceOrderResult } from "@/features/checkout/types";
+import { useCheckoutStore } from "@/features/checkout/store/checkout-store";
 import {
   getCheckoutErrorMessage,
-  resolveCheckoutFormValues,
 } from "@/features/checkout/utils";
 import { checkoutDefaultValues } from "@/features/checkout/utils/checkout-defaults";
+import { focusFirstInvalidField } from "@/features/checkout/utils/focus-first-error";
 import { EmptyCart } from "@/features/cart/components/empty-cart";
 import { useCart } from "@/features/cart/hooks";
+import { toast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 const ReviewOrder = dynamic(
   () =>
@@ -50,99 +55,137 @@ const ReviewOrder = dynamic(
   },
 );
 
-const defaultValues = checkoutDefaultValues;
-
-const stepFieldMap: Record<CheckoutStepId, Array<keyof CheckoutFormValues | string>> = {
+const stepFieldMap: Record<
+  CheckoutStepId,
+  Array<keyof CheckoutFormValues | string>
+> = {
   shipping: [
     "shippingAddress.firstName",
     "shippingAddress.lastName",
     "shippingAddress.email",
     "shippingAddress.phone",
-    "shippingAddress.addressLine1",
-    "shippingAddress.city",
-    "shippingAddress.state",
-    "shippingAddress.postalCode",
     "shippingAddress.country",
+    "shippingAddress.state",
+    "shippingAddress.city",
+    "shippingAddress.postalCode",
+    "shippingAddress.addressLine1",
+    "shippingAddress.addressLine2",
   ],
   billing: ["sameAsShipping", "billingAddress"],
-  payment: ["deliveryMethodId", "paymentMethodId"],
+  payment: ["paymentMethodId"],
   review: [],
 };
 
+function getPaymentStepFields(
+  paymentMethodId: string,
+): Array<keyof CheckoutFormValues | string> {
+  const fields: Array<keyof CheckoutFormValues | string> = [
+    "paymentMethodId",
+  ];
+
+  if (paymentMethodId === "card") {
+    fields.push(
+      "paymentDetails.cardholderName",
+      "paymentDetails.cardNumber",
+      "paymentDetails.expiry",
+      "paymentDetails.cvv",
+    );
+  }
+
+  return fields;
+}
+
 function CheckoutPageContent() {
-  const [currentStep, setCurrentStep] =
-    useState<CheckoutStepId>("shipping");
-  const [placedOrder, setPlacedOrder] = useState<PlaceOrderResult | null>(
-    null,
+  const router = useRouter();
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  const currentStep = useCheckoutStore((state) => state.currentStep);
+  const completedSteps = useCheckoutStore((state) => state.completedSteps);
+  const setCurrentStep = useCheckoutStore((state) => state.setCurrentStep);
+  const markStepComplete = useCheckoutStore((state) => state.markStepComplete);
+  const setLastOrderResult = useCheckoutStore(
+    (state) => state.setLastOrderResult,
   );
+  const resetCheckout = useCheckoutStore((state) => state.resetCheckout);
+  const persistedFormValues = useCheckoutStore((state) => state.formValues);
 
   const methods = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutFormSchema),
-    defaultValues,
+    defaultValues: persistedFormValues ?? checkoutDefaultValues,
     mode: "onBlur",
   });
 
-  const formValues = useWatch({ control: methods.control });
+  useCheckoutPersistence(methods);
+  usePreventAccidentalRefresh(currentStep === "payment");
+
   const { data: cart, isLoading: isCartLoading } = useCart();
   const placeOrderMutation = usePlaceOrder();
 
-  const summaryEnabled = useMemo(() => {
-    return (
-      currentStep === "review" &&
-      checkoutFormSchema.safeParse(formValues).success
-    );
-  }, [currentStep, formValues]);
-
-  const {
-    data: summary,
-    isLoading: isSummaryLoading,
-    isError: isSummaryError,
-    error: summaryError,
-    refetch: refetchSummary,
-  } = useCheckoutSummary({
-    input: resolveCheckoutFormValues(formValues),
-    enabled: summaryEnabled,
-  });
-
-  if (placedOrder) {
-    return <SuccessPlaceholder result={placedOrder} />;
-  }
-
-  if (isCartLoading) {
-    return <CheckoutSkeleton />;
-  }
-
-  if (!cart || cart.items.length === 0) {
-    return <EmptyCart />;
-  }
-
   const currentStepIndex = CHECKOUT_STEPS.indexOf(currentStep);
   const isLastStep = currentStepIndex === CHECKOUT_STEPS.length - 1;
+  const paymentMethodId = methods.watch("paymentMethodId");
+
+  const stepFields = useMemo(() => {
+    if (currentStep === "payment") {
+      return getPaymentStepFields(paymentMethodId);
+    }
+
+    return stepFieldMap[currentStep];
+  }, [currentStep, paymentMethodId]);
+
+  const transitionToStep = useCallback(
+    (nextStep: CheckoutStepId) => {
+      setIsTransitioning(true);
+      window.setTimeout(() => {
+        setCurrentStep(nextStep);
+        setIsTransitioning(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 180);
+    },
+    [setCurrentStep],
+  );
 
   const goToNextStep = async () => {
-    const fields = stepFieldMap[currentStep];
     const isValid = await methods.trigger(
-      fields as Parameters<typeof methods.trigger>[0],
+      stepFields as Parameters<typeof methods.trigger>[0],
     );
 
     if (!isValid) {
+      focusFirstInvalidField(methods.formState.errors);
       return;
     }
 
     if (isLastStep) {
+      const isFormValid = await methods.trigger();
+
+      if (!isFormValid) {
+        focusFirstInvalidField(methods.formState.errors);
+        return;
+      }
+
       try {
         const result = await placeOrderMutation.mutateAsync(methods.getValues());
-        setPlacedOrder(result);
-      } catch {
-        // surfaced via mutation state
+        setLastOrderResult(result);
+        resetCheckout();
+        toast.success(CHECKOUT_LABELS.orderPlaced, {
+          description: result.message,
+        });
+        router.push(
+          `${CHECKOUT_ROUTES.success}?orderId=${encodeURIComponent(result.orderId)}`,
+        );
+      } catch (error) {
+        toast.error(CHECKOUT_LABELS.orderFailed, {
+          description: getCheckoutErrorMessage(error),
+        });
       }
       return;
     }
 
+    markStepComplete(currentStep);
     const nextStep = CHECKOUT_STEPS[currentStepIndex + 1];
 
     if (nextStep) {
-      setCurrentStep(nextStep);
+      transitionToStep(nextStep);
     }
   };
 
@@ -154,33 +197,30 @@ function CheckoutPageContent() {
     const previousStep = CHECKOUT_STEPS[currentStepIndex - 1];
 
     if (previousStep) {
-      setCurrentStep(previousStep);
+      transitionToStep(previousStep);
     }
   };
+
+  if (isCartLoading) {
+    return <CheckoutSkeleton />;
+  }
+
+  if (!cart || cart.items.length === 0) {
+    return <EmptyCart />;
+  }
 
   const renderStep = () => {
     switch (currentStep) {
       case "shipping":
-        return <ShippingAddressForm />;
+        return <ShippingForm />;
       case "billing":
-        return <BillingAddressForm />;
+        return <BillingForm />;
       case "payment":
-        return (
-          <div className="space-y-6">
-            <DeliveryMethodSelector />
-            <PaymentMethodSelector />
-          </div>
-        );
+        return <PaymentForm />;
       case "review":
         return (
           <div className="space-y-4">
             <ReviewOrder />
-            {isSummaryError ? (
-              <CheckoutError
-                error={summaryError}
-                onRetry={() => void refetchSummary()}
-              />
-            ) : null}
             {placeOrderMutation.isError ? (
               <p className="text-destructive text-sm" role="alert">
                 {getCheckoutErrorMessage(placeOrderMutation.error)}
@@ -204,44 +244,47 @@ function CheckoutPageContent() {
         noValidate
         className="space-y-8"
       >
-        <CheckoutProgress currentStep={currentStep} />
+        <CheckoutStepper
+          currentStep={currentStep}
+          completedSteps={completedSteps}
+        />
+
         <CheckoutLayout
           sidebar={
-            summaryEnabled && summary ? (
-              <OrderSummary summary={summary} />
+            cart ? (
+              <OrderSummarySidebar cart={cart} />
             ) : (
               <OrderSummarySkeleton />
             )
           }
         >
-          {renderStep()}
+          <div
+            className={cn(
+              "space-y-6 transition-all duration-300 ease-out",
+              isTransitioning
+                ? "translate-y-2 opacity-0"
+                : "translate-y-0 opacity-100",
+            )}
+            aria-live="polite"
+          >
+            {renderStep()}
+          </div>
+
           {currentStep !== "review" ? (
-            <div className="flex flex-wrap gap-3">
-              {currentStepIndex > 0 ? (
-                <Button type="button" variant="outline" onClick={goToPreviousStep}>
-                  Back
-                </Button>
-              ) : null}
-              <Button type="button" onClick={() => void goToNextStep()}>
-                Continue
-              </Button>
-            </div>
+            <CheckoutButtons
+              showBack={currentStepIndex > 0}
+              onBack={goToPreviousStep}
+              onContinue={() => void goToNextStep()}
+            />
           ) : (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={goToPreviousStep}
+            <CheckoutButtons
+              showBack
+              showContinue={false}
+              onBack={goToPreviousStep}
               className="mt-2"
-            >
-              Back
-            </Button>
+            />
           )}
         </CheckoutLayout>
-        {summaryEnabled && isSummaryLoading ? (
-          <p className="sr-only" aria-live="polite">
-            {CHECKOUT_LABELS.loading}
-          </p>
-        ) : null}
       </form>
     </FormProvider>
   );

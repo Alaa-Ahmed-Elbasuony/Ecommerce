@@ -11,6 +11,7 @@ type CheckoutFormFieldProps = {
   error?: string;
   description?: string;
   containerClassName?: string;
+  required?: boolean;
 } & InputHTMLAttributes<HTMLInputElement>;
 
 function CheckoutFormField({
@@ -20,6 +21,7 @@ function CheckoutFormField({
   id,
   className,
   containerClassName,
+  required = false,
   ...props
 }: CheckoutFormFieldProps) {
   const generatedId = useId();
@@ -31,11 +33,19 @@ function CheckoutFormField({
 
   return (
     <div className={cn("space-y-2", containerClassName)}>
-      <Label htmlFor={fieldId}>{label}</Label>
+      <Label htmlFor={fieldId}>
+        {label}
+        {required ? (
+          <span className="text-destructive ml-0.5" aria-hidden="true">
+            *
+          </span>
+        ) : null}
+      </Label>
       <Input
         id={fieldId}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy}
+        aria-required={required}
         className={className}
         {...props}
       />

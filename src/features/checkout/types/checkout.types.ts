@@ -8,7 +8,7 @@ export type CheckoutAddress = {
   addressLine1: string;
   addressLine2?: string;
   city: string;
-  state: string;
+  state?: string;
   postalCode: string;
   country: string;
 };
@@ -25,6 +25,8 @@ export type CheckoutSummaryItem = {
   quantity: number;
   unitPrice: number;
   totalPrice: number;
+  color?: string;
+  size?: string;
 };
 
 export type CheckoutSummary = {
@@ -45,6 +47,12 @@ export type CheckoutInput = {
   sameAsShipping: boolean;
   deliveryMethodId: DeliveryMethodId;
   paymentMethodId: PaymentMethodId;
+  paymentDetails: {
+    cardholderName: string;
+    cardNumber: string;
+    expiry: string;
+    cvv: string;
+  };
 };
 
 export type PlaceOrderInput = CheckoutInput;
@@ -54,6 +62,7 @@ export type PlaceOrderResult = {
   status: "placed";
   placedAt: string;
   message: string;
+  estimatedDelivery?: string;
 };
 
 export type CheckoutMutationContext = {

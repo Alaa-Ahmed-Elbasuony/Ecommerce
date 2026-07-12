@@ -51,6 +51,8 @@ export class MockCheckoutRepository implements CheckoutRepository {
         quantity: item.quantity,
         unitPrice: item.unitPrice,
         totalPrice: item.totalPrice,
+        color: item.color,
+        size: item.size,
       })),
       subtotal: cart.subtotal,
       discount: cart.discount,
@@ -88,11 +90,24 @@ export class MockCheckoutRepository implements CheckoutRepository {
 
     appendMockOrder(placedOrder);
 
+    const deliveryMethod = DELIVERY_METHODS.find(
+      (entry) => entry.id === input.deliveryMethodId,
+    );
+    const estimatedDays = deliveryMethod?.estimatedDays ?? 5;
+    const estimatedDelivery = new Date(
+      Date.now() + estimatedDays * 24 * 60 * 60 * 1000,
+    ).toLocaleDateString(undefined, {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+    });
+
     return {
       orderId,
       status: "placed",
       placedAt: placedOrder.createdAt,
-      message: `Order placed successfully for ${summary.total.toFixed(2)} ${summary.currency}. Payment processing is not enabled in this milestone.`,
+      message: `Order placed successfully for ${summary.total.toFixed(2)} ${summary.currency}.`,
+      estimatedDelivery,
     };
   }
 }
