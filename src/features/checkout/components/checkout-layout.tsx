@@ -5,17 +5,30 @@ import { cn } from "@/lib/utils";
 type CheckoutLayoutProps = {
   children: ReactNode;
   sidebar: ReactNode;
+  mobileSummary?: ReactNode;
   className?: string;
 };
 
-function CheckoutLayout({ children, sidebar, className }: CheckoutLayoutProps) {
+function CheckoutLayout({
+  children,
+  sidebar,
+  mobileSummary,
+  className,
+}: CheckoutLayoutProps) {
   return (
     <div
       data-slot="checkout-layout"
-      className={cn("grid gap-8 lg:grid-cols-[1fr_360px]", className)}
+      className={cn("grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10", className)}
     >
-      <div className="space-y-6">{children}</div>
-      <div className="lg:sticky lg:top-24 lg:self-start">{sidebar}</div>
+      {mobileSummary ? (
+        <div className="lg:hidden">{mobileSummary}</div>
+      ) : null}
+
+      <div className="min-w-0 space-y-6 pb-28 lg:pb-0">{children}</div>
+
+      <div className="hidden lg:block">
+        <div className="sticky top-24">{sidebar}</div>
+      </div>
     </div>
   );
 }

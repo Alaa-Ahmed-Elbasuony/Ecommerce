@@ -20,14 +20,32 @@ function CheckoutStepper({
   className,
 }: CheckoutStepperProps) {
   const currentIndex = CHECKOUT_STEPS.indexOf(currentStep);
+  const progressPercent =
+    CHECKOUT_STEPS.length <= 1
+      ? 100
+      : (currentIndex / (CHECKOUT_STEPS.length - 1)) * 100;
 
   return (
     <nav
       data-slot="checkout-stepper"
       aria-label="Checkout progress"
-      className={cn("w-full", className)}
+      className={cn("w-full space-y-4", className)}
     >
-      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-2">
+      <div
+        className="bg-muted/60 relative h-1 overflow-hidden rounded-full"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progressPercent)}
+        aria-label={`Step ${currentIndex + 1} of ${CHECKOUT_STEPS.length}`}
+      >
+        <div
+          className="bg-foreground absolute inset-y-0 left-0 rounded-full transition-all duration-300 ease-out"
+          style={{ width: `${progressPercent}%` }}
+        />
+      </div>
+
+      <ol className="flex items-center justify-between gap-4">
         {CHECKOUT_STEPS.map((step, index) => {
           const isComplete =
             completedSteps.includes(step) || index < currentIndex;
@@ -36,32 +54,33 @@ function CheckoutStepper({
           return (
             <li
               key={step}
-              className="flex flex-col items-center gap-2 text-center"
+              className="flex min-w-0 flex-1 items-center gap-2"
+              aria-current={isCurrent ? "step" : undefined}
             >
               <span
                 className={cn(
-                  "flex size-8 items-center justify-center rounded-full border text-xs font-semibold transition-colors duration-300",
+                  "flex size-6 shrink-0 items-center justify-center rounded-full border text-[0.65rem] font-semibold transition-all duration-200",
                   isCurrent && "border-foreground bg-foreground text-background",
                   isComplete &&
                     !isCurrent &&
-                    "border-foreground bg-foreground/10 text-foreground",
+                    "border-foreground/40 bg-foreground/10 text-foreground",
                   !isCurrent &&
                     !isComplete &&
-                    "border-border text-muted-foreground",
+                    "border-border/80 text-muted-foreground bg-transparent",
                 )}
-                aria-current={isCurrent ? "step" : undefined}
               >
                 {isComplete && !isCurrent ? (
-                  <Check className="size-4" aria-hidden="true" />
+                  <Check className="size-3.5" aria-hidden="true" />
                 ) : (
-                  index + 1
+                  <span aria-hidden="true">{index + 1}</span>
                 )}
               </span>
               <span
                 className={cn(
-                  "text-xs font-medium transition-colors duration-300",
+                  "truncate text-xs font-medium transition-colors duration-200 sm:text-sm",
                   isCurrent && "text-foreground",
-                  !isCurrent && "text-muted-foreground",
+                  isComplete && !isCurrent && "text-foreground/80",
+                  !isCurrent && !isComplete && "text-muted-foreground",
                 )}
               >
                 {CHECKOUT_STEP_LABELS[step]}

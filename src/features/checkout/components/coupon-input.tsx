@@ -68,7 +68,7 @@ function CouponInput({ className }: CouponInputProps) {
             placeholder={CART_LABELS.couponPlaceholder}
             disabled={isLoading}
             aria-invalid={Boolean(formError)}
-            className="flex-1"
+            className="h-10 flex-1 rounded-xl"
             {...register("code")}
           />
           <Button

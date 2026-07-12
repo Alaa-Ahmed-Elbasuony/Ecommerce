@@ -5,6 +5,7 @@ import { persist } from "zustand/middleware";
 
 import {
   CHECKOUT_STEPS,
+  normalizeCheckoutStep,
   type CheckoutStepId,
 } from "@/features/checkout/constants";
 import type { CheckoutFormValues } from "@/features/checkout/schemas";
@@ -82,6 +83,34 @@ export const useCheckoutStore = create<CheckoutStoreState>()(
         formValues: state.formValues,
         completedSteps: state.completedSteps,
       }),
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<CheckoutStoreState> | undefined;
+
+        if (!persisted) {
+          return currentState;
+        }
+
+        const normalizedStep = normalizeCheckoutStep(
+          persisted.currentStep ?? currentState.currentStep,
+        );
+        const normalizedCompleted = (persisted.completedSteps ?? []).map(
+          (step) => normalizeCheckoutStep(step),
+        );
+        const uniqueCompleted = CHECKOUT_STEPS.filter((step) =>
+          normalizedCompleted.includes(step),
+        );
+
+        return {
+          ...currentState,
+          ...persisted,
+          currentStep: normalizedStep,
+          completedSteps: uniqueCompleted,
+          formValues: {
+            ...currentState.formValues,
+            ...persisted.formValues,
+          },
+        };
+      },
     },
   ),
 );

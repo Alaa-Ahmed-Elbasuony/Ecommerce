@@ -14,41 +14,38 @@ type CheckoutButtonsProps = {
   onBack?: () => void;
   onContinue?: () => void;
   className?: string;
+  stickyOnMobile?: boolean;
 };
 
 function CheckoutButtons({
   showBack = false,
   showContinue = true,
-  continueLabel = "Continue",
+  continueLabel = CHECKOUT_LABELS.continue,
   isContinueLoading = false,
   isContinueDisabled = false,
   onBack,
   onContinue,
   className,
+  stickyOnMobile = true,
 }: CheckoutButtonsProps) {
   return (
     <div
       data-slot="checkout-buttons"
-      className={cn("flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap", className)}
+      className={cn(
+        "flex flex-col gap-3",
+        stickyOnMobile &&
+          "border-border/60 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t p-4 backdrop-blur-md sm:static sm:z-auto sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none",
+        className,
+      )}
     >
-      {showBack ? (
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onBack}
-          disabled={isContinueLoading}
-          className="sm:min-w-28"
-        >
-          Back
-        </Button>
-      ) : null}
       {showContinue ? (
         <Button
           type="button"
+          size="lg"
           onClick={onContinue}
           disabled={isContinueDisabled || isContinueLoading}
           aria-busy={isContinueLoading}
-          className="sm:min-w-32"
+          className="h-12 w-full text-base font-semibold sm:h-10 sm:text-sm"
         >
           {isContinueLoading ? (
             <>
@@ -58,6 +55,18 @@ function CheckoutButtons({
           ) : (
             continueLabel
           )}
+        </Button>
+      ) : null}
+
+      {showBack ? (
+        <Button
+          type="button"
+          variant="link"
+          onClick={onBack}
+          disabled={isContinueLoading}
+          className="text-muted-foreground hover:text-foreground h-auto w-full py-1 text-sm font-medium"
+        >
+          {CHECKOUT_LABELS.back}
         </Button>
       ) : null}
     </div>

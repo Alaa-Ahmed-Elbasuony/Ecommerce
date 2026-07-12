@@ -10,5 +10,6 @@ export {
   CHECKOUT_STEPS,
   DELIVERY_METHODS,
   PAYMENT_METHODS,
+  normalizeCheckoutStep,
   type CheckoutStepId,
 } from "@/features/checkout/constants/checkout.constants";

@@ -46,7 +46,10 @@ function CheckoutFormField({
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy}
         aria-required={required}
-        className={className}
+        className={cn(
+          "h-11 rounded-xl transition-shadow duration-200 focus-visible:ring-2",
+          className,
+        )}
         {...props}
       />
       {description ? (

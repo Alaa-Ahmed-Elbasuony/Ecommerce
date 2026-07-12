@@ -48,11 +48,11 @@ function OrderSuccessContent() {
   return (
     <section
       data-slot="order-success"
-      className="border-border bg-card flex flex-col items-center justify-center gap-6 rounded-xl border px-6 py-16 text-center shadow-sm"
+      className="border-border/60 bg-card flex flex-col items-center justify-center gap-6 rounded-2xl border px-6 py-16 text-center shadow-md"
       aria-labelledby="order-success-title"
     >
       <CheckCircle2
-        className="text-success size-12 animate-in zoom-in-50 duration-500"
+        className="text-success size-14 animate-in zoom-in-50 fade-in duration-500"
         aria-hidden="true"
       />
 

@@ -12,7 +12,7 @@ function AddressCard({ title, address, className }: AddressCardProps) {
     <section
       data-slot="address-card"
       className={cn(
-        "border-border bg-card rounded-xl border p-4 text-sm",
+        "border-border/60 bg-card/60 rounded-xl border p-4 text-sm shadow-sm",
         className,
       )}
       aria-label={title}

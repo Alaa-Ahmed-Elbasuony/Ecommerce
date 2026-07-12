@@ -46,8 +46,9 @@ function PaymentMethods({ className, disabled = false }: PaymentMethodsProps) {
             key={method.id}
             htmlFor={`payment-${method.id}`}
             className={cn(
-              "border-border hover:border-foreground/30 flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors duration-200",
-              selectedId === method.id && "border-foreground/50 bg-foreground/5",
+              "border-border/60 hover:border-foreground/25 flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-all duration-200",
+              selectedId === method.id &&
+                "border-foreground/40 bg-foreground/5 shadow-sm",
             )}
           >
             <RadioItem
