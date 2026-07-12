@@ -17,6 +17,7 @@ export const CART_MUTATION_KEYS = {
     [...CART_QUERY_KEYS.all, "remove", itemId] as const,
   clear: () => [...CART_QUERY_KEYS.all, "clear"] as const,
   applyCoupon: () => [...CART_QUERY_KEYS.all, "apply-coupon"] as const,
+  removeCoupon: () => [...CART_QUERY_KEYS.all, "remove-coupon"] as const,
 } as const;
 
 export const CART_QUERY_STALE_TIME_MS = 60_000;
@@ -64,6 +65,7 @@ export const CART_LABELS = {
   couponLabel: "Coupon code",
   couponPlaceholder: "Enter coupon code",
   applyCoupon: "Apply coupon",
+  removeCoupon: "Remove coupon",
   shippingEstimate: "Shipping estimate",
   miniCartTitle: "Cart",
   viewCart: "View cart",

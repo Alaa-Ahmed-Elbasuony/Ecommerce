@@ -21,6 +21,7 @@ import {
   normalizeQuantity,
 } from "@/features/cart/utils/cart-calculations";
 import { CartBusinessError } from "@/features/cart/utils/cart-errors";
+import { paymentApi } from "@/features/checkout/api/payment.api";
 import { productService } from "@/features/products/services/product.service";
 
 export class CartService {
@@ -90,7 +91,25 @@ export class CartService {
 
   async applyCoupon(code: string): Promise<Cart> {
     const validated = cartApplyCouponRequestSchema.parse({ code });
+    const cart = await this.repository.getCart();
+
+    if (cart.coupon?.code === validated.code) {
+      throw new CartBusinessError(
+        "invalid_coupon",
+        "This coupon is already applied.",
+      );
+    }
+
+    await paymentApi.applyCoupon({
+      code: validated.code,
+      subtotal: cart.subtotal,
+    });
+
     return this.repository.applyCoupon(validated.code);
+  }
+
+  async removeCoupon(): Promise<Cart> {
+    return this.repository.removeCoupon();
   }
 
   async estimateShipping(cart?: Cart): Promise<ShippingEstimate> {

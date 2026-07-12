@@ -9,7 +9,7 @@ import {
   type CheckoutStepId,
 } from "@/features/checkout/constants";
 import type { CheckoutFormValues } from "@/features/checkout/schemas";
-import type { PlaceOrderResult } from "@/features/checkout/types";
+import type { AppliedCoupon, PlaceOrderResult } from "@/features/checkout/types";
 import { checkoutDefaultValues } from "@/features/checkout/utils/checkout-defaults";
 
 export const CHECKOUT_STORAGE_KEY = "ecommerce:checkout";
@@ -19,9 +19,12 @@ type CheckoutStoreState = {
   formValues: CheckoutFormValues;
   completedSteps: CheckoutStepId[];
   lastOrderResult: PlaceOrderResult | null;
+  appliedCoupon: AppliedCoupon | null;
   setCurrentStep: (step: CheckoutStepId) => void;
   markStepComplete: (step: CheckoutStepId) => void;
   setFormValues: (values: Partial<CheckoutFormValues>) => void;
+  setAppliedCoupon: (coupon: AppliedCoupon | null) => void;
+  clearAppliedCoupon: () => void;
   resetCheckout: () => void;
   setLastOrderResult: (result: PlaceOrderResult | null) => void;
 };
@@ -31,6 +34,7 @@ const initialState = {
   formValues: checkoutDefaultValues,
   completedSteps: [] as CheckoutStepId[],
   lastOrderResult: null as PlaceOrderResult | null,
+  appliedCoupon: null as AppliedCoupon | null,
 };
 
 export const useCheckoutStore = create<CheckoutStoreState>()(
@@ -68,11 +72,14 @@ export const useCheckoutStore = create<CheckoutStoreState>()(
               : state.formValues.paymentDetails,
           },
         })),
+      setAppliedCoupon: (coupon) => set({ appliedCoupon: coupon }),
+      clearAppliedCoupon: () => set({ appliedCoupon: null }),
       resetCheckout: () =>
         set({
           currentStep: "shipping",
           formValues: checkoutDefaultValues,
           completedSteps: [],
+          appliedCoupon: null,
         }),
       setLastOrderResult: (result) => set({ lastOrderResult: result }),
     }),
@@ -82,6 +89,7 @@ export const useCheckoutStore = create<CheckoutStoreState>()(
         currentStep: state.currentStep,
         formValues: state.formValues,
         completedSteps: state.completedSteps,
+        appliedCoupon: state.appliedCoupon,
       }),
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Partial<CheckoutStoreState> | undefined;
@@ -105,6 +113,7 @@ export const useCheckoutStore = create<CheckoutStoreState>()(
           ...persisted,
           currentStep: normalizedStep,
           completedSteps: uniqueCompleted,
+          appliedCoupon: persisted.appliedCoupon ?? null,
           formValues: {
             ...currentState.formValues,
             ...persisted.formValues,

@@ -200,7 +200,21 @@ export class MockCartRepository implements CartRepository {
       );
     }
 
+    if (this.stored.couponCode === normalizedCode) {
+      throw new CartBusinessError(
+        "invalid_coupon",
+        "This coupon is already applied.",
+      );
+    }
+
     this.touchStored(this.stored.items, normalizedCode);
+    return buildCart(this.stored);
+  }
+
+  async removeCoupon(): Promise<Cart> {
+    await mockNetworkDelay(CART_MOCK_NETWORK_DELAY_MS);
+    this.stored = readStoredCart();
+    this.touchStored(this.stored.items, null);
     return buildCart(this.stored);
   }
 }

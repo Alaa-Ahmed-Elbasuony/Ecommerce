@@ -1,5 +1,9 @@
 export class CheckoutBusinessError extends Error {
-  readonly code: "empty_cart" | "invalid_checkout" | "placement_failed";
+  readonly code:
+    | "empty_cart"
+    | "invalid_checkout"
+    | "invalid_coupon"
+    | "placement_failed";
 
   constructor(code: CheckoutBusinessError["code"], message: string) {
     super(message);

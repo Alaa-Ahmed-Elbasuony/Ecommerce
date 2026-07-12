@@ -1,4 +1,5 @@
 export type {
+  AppliedCoupon,
   CheckoutAddress,
   CheckoutInput,
   CheckoutMutationContext,

@@ -68,3 +68,9 @@ export type PlaceOrderResult = {
 export type CheckoutMutationContext = {
   previousSummary: CheckoutSummary | undefined;
 };
+
+export type AppliedCoupon = {
+  code: string;
+  discount: number;
+  message: string;
+};

@@ -11,6 +11,8 @@ export const CHECKOUT_QUERY_KEYS = {
 
 export const CHECKOUT_MUTATION_KEYS = {
   placeOrder: () => [...CHECKOUT_QUERY_KEYS.all, "place-order"] as const,
+  applyCoupon: () => [...CHECKOUT_QUERY_KEYS.all, "apply-coupon"] as const,
+  removeCoupon: () => [...CHECKOUT_QUERY_KEYS.all, "remove-coupon"] as const,
 } as const;
 
 export const CHECKOUT_QUERY_STALE_TIME_MS = 30_000;
@@ -113,6 +115,12 @@ export const CHECKOUT_LABELS = {
   orderSummary: "Order summary",
   couponApplied: "Coupon applied successfully",
   couponFailed: "Unable to apply coupon",
+  couponAlreadyApplied: "This coupon is already applied.",
+  couponRemoved: "Coupon removed",
+  couponNetworkError:
+    "We couldn't reach the server to validate your coupon. Please check your connection and try again.",
+  removeCoupon: "Remove coupon",
+  applyingCoupon: "Applying...",
   orderPlaced: "Order placed successfully",
   orderFailed: "Unable to place order",
   paymentWarning: "Your payment details will be lost if you leave this page.",

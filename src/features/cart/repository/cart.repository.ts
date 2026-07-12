@@ -13,6 +13,7 @@ export interface CartRepository {
   updateQuantity(input: UpdateCartItemQuantityInput): Promise<Cart>;
   clearCart(): Promise<Cart>;
   applyCoupon(code: string): Promise<Cart>;
+  removeCoupon(): Promise<Cart>;
 }
 
 function mapCartResponse(validated: ReturnType<typeof cartApiResponseSchema.parse>): Cart {
@@ -75,8 +76,14 @@ export class HttpCartRepository implements CartRepository {
   }
 
   async applyCoupon(code: string): Promise<Cart> {
+    // Backend already applied the coupon via POST /coupon in CartService.
     void code;
-    const cart = await this.getCart();
-    return cart;
+    return this.getCart();
+  }
+
+  async removeCoupon(): Promise<Cart> {
+    // Coupon removal is not yet defined on the HTTP cart contract.
+    // Refetch so the client stays aligned with the server cart.
+    return this.getCart();
   }
 }
