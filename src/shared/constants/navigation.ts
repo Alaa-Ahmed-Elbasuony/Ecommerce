@@ -6,6 +6,15 @@ export type NavItem = {
   description?: string;
 };
 
+/** Home matches exactly; other routes match themselves and nested paths. */
+export function isActiveNavHref(pathname: string, href: string) {
+  if (href === APP_ROUTES.home) {
+    return pathname === APP_ROUTES.home;
+  }
+
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export const MAIN_NAV_ITEMS: NavItem[] = [
   {
     label: "Home",

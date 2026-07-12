@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useRef, useState } from "react";
 
+import { NavLink } from "@/components/layout/nav-link";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
 import { MAIN_NAV_ITEMS } from "@/shared/constants/navigation";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import { useEscapeKey } from "@/hooks/use-escape-key";
@@ -52,11 +51,11 @@ function MobileNavigation() {
             <ul className="flex flex-col gap-1 p-4">
               {MAIN_NAV_ITEMS.map((item) => (
                 <li key={item.label}>
-                  <Link
+                  <NavLink
                     href={item.href}
-                    className={cn(
-                      "hover:bg-muted focus-visible:ring-ring block rounded-lg px-3 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-3",
-                    )}
+                    className="focus-visible:ring-ring block rounded-lg px-3 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-3"
+                    activeClassName="bg-muted text-foreground"
+                    inactiveClassName="text-muted-foreground hover:bg-muted hover:text-foreground"
                     onClick={() => setIsOpen(false)}
                   >
                     <span className="block">{item.label}</span>
@@ -65,7 +64,7 @@ function MobileNavigation() {
                         {item.description}
                       </span>
                     ) : null}
-                  </Link>
+                  </NavLink>
                 </li>
               ))}
             </ul>

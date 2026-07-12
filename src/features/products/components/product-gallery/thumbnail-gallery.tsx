@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 import type { ProductImage } from "@/features/products/types";
@@ -20,6 +21,23 @@ function ThumbnailGallery({
   productTitle,
   className,
 }: ThumbnailGalleryProps) {
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const shouldFocusSelectedRef = useRef(false);
+
+  useEffect(() => {
+    if (!shouldFocusSelectedRef.current) {
+      return;
+    }
+
+    shouldFocusSelectedRef.current = false;
+    tabRefs.current[selectedIndex]?.focus();
+  }, [selectedIndex]);
+
+  const selectAndFocus = (index: number) => {
+    shouldFocusSelectedRef.current = true;
+    onSelect(index);
+  };
+
   return (
     <div
       data-slot="thumbnail-gallery"
@@ -29,12 +47,18 @@ function ThumbnailGallery({
     >
       {images.map((image, index) => {
         const isSelected = index === selectedIndex;
+        const tabId = `product-gallery-tab-${index}`;
 
         return (
           <button
             key={`${image.url}-${index}`}
+            id={tabId}
+            ref={(element) => {
+              tabRefs.current[index] = element;
+            }}
             type="button"
             role="tab"
+            tabIndex={isSelected ? 0 : -1}
             aria-selected={isSelected}
             aria-controls="product-gallery-main-image"
             aria-label={`View image ${index + 1} of ${images.length}`}
@@ -42,12 +66,25 @@ function ThumbnailGallery({
             onKeyDown={(event) => {
               if (event.key === "ArrowRight") {
                 event.preventDefault();
-                onSelect((index + 1) % images.length);
+                selectAndFocus((index + 1) % images.length);
+                return;
               }
 
               if (event.key === "ArrowLeft") {
                 event.preventDefault();
-                onSelect((index - 1 + images.length) % images.length);
+                selectAndFocus((index - 1 + images.length) % images.length);
+                return;
+              }
+
+              if (event.key === "Home") {
+                event.preventDefault();
+                selectAndFocus(0);
+                return;
+              }
+
+              if (event.key === "End") {
+                event.preventDefault();
+                selectAndFocus(images.length - 1);
               }
             }}
             className={cn(

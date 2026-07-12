@@ -1,12 +1,14 @@
 "use client";
 
+import { useCallback, useState } from "react";
+
 import { Button } from "@/components/ui/button";
 import { CART_LABELS } from "@/features/cart/constants";
 import { useAddToCart } from "@/features/cart/hooks";
 import { getCartErrorMessage } from "@/features/cart/utils";
 import type { Product } from "@/features/products/types";
+import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { useCallback } from "react";
 
 type AddToCartButtonProps = {
   product: Product;
@@ -24,14 +26,30 @@ function AddToCartButton({
   disabled = false,
 }: AddToCartButtonProps) {
   const { mutate, isPending, error } = useAddToCart(product.id);
+  const [statusMessage, setStatusMessage] = useState("");
   const isOutOfStock = product.stockStatus === "out_of_stock";
 
   const handleClick = useCallback(() => {
-    mutate({
-      productId: product.id,
-      quantity,
-      product,
-    });
+    setStatusMessage("Adding to cart");
+    mutate(
+      {
+        productId: product.id,
+        quantity,
+        product,
+      },
+      {
+        onSuccess: () => {
+          setStatusMessage(CART_LABELS.added);
+          toast.success(CART_LABELS.added, {
+            description: product.title,
+          });
+        },
+        onError: (mutationError) => {
+          setStatusMessage("");
+          toast.error(getCartErrorMessage(mutationError));
+        },
+      },
+    );
   }, [mutate, product, quantity]);
 
   return (
@@ -43,16 +61,17 @@ function AddToCartButton({
         onClick={handleClick}
         className={cn(className)}
         aria-label={CART_LABELS.add}
+        aria-busy={isPending}
       >
         {isPending ? "Adding..." : CART_LABELS.add}
       </Button>
       {error ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="sr-only" role="alert">
           {getCartErrorMessage(error)}
         </p>
       ) : null}
-      <p className="sr-only" aria-live="polite">
-        {isPending ? CART_LABELS.added : ""}
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {statusMessage}
       </p>
     </div>
   );

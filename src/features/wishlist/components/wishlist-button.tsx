@@ -9,6 +9,7 @@ import { WishlistIcon } from "@/features/wishlist/components/wishlist-icon";
 import { WISHLIST_LABELS } from "@/features/wishlist/constants";
 import { useToggleWishlist, useWishlist } from "@/features/wishlist/hooks";
 import { getWishlistErrorMessage } from "@/features/wishlist/utils";
+import { toast } from "@/hooks/use-toast";
 import { authTokenManager } from "@/shared/api/auth/token-manager";
 import { cn } from "@/lib/utils";
 
@@ -45,7 +46,18 @@ function WishlistButton({
         return;
       }
 
-      mutate();
+      mutate(undefined, {
+        onSuccess: (result) => {
+          toast.success(
+            result.isWishlisted
+              ? WISHLIST_LABELS.added
+              : WISHLIST_LABELS.removed,
+          );
+        },
+        onError: (mutationError) => {
+          toast.error(getWishlistErrorMessage(mutationError));
+        },
+      });
     },
     [isAuthenticated, mutate, router],
   );

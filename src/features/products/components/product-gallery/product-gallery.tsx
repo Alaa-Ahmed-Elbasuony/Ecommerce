@@ -28,7 +28,12 @@ function ProductGallery({ product, className }: ProductGalleryProps) {
       aria-label={`${product.title} images`}
       className={cn("flex flex-col gap-4", className)}
     >
-      <div id="product-gallery-main-image" role="tabpanel" aria-live="polite">
+      <div
+        id="product-gallery-main-image"
+        role="tabpanel"
+        aria-labelledby={`product-gallery-tab-${selectedIndex}`}
+        aria-live="polite"
+      >
         <ZoomImage image={selectedImage} priority />
       </div>
 

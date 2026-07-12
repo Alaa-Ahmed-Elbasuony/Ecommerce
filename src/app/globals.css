@@ -255,3 +255,166 @@
     @apply font-sans;
   }
 }
+
+@layer components {
+  .toast-panel[data-state="idle"] {
+    opacity: 0;
+    transform: translate3d(0, 1.25rem, 0) scale(0.96);
+    filter: blur(4px);
+  }
+
+  .toast-panel[data-state="open"] {
+    animation: toast-in var(--duration-slow) var(--ease-out) both;
+  }
+
+  .toast-panel[data-state="closed"] {
+    animation: toast-out 280ms var(--ease-in) both;
+  }
+
+  .toast-corner {
+    pointer-events: none;
+    position: absolute;
+    width: 0.55rem;
+    height: 0.55rem;
+    opacity: 0.55;
+  }
+
+  .toast-corner::before,
+  .toast-corner::after {
+    content: "";
+    position: absolute;
+    background: currentColor;
+  }
+
+  .toast-corner-tl {
+    top: 0.4rem;
+    left: 0.4rem;
+  }
+
+  .toast-corner-tr {
+    top: 0.4rem;
+    right: 0.4rem;
+  }
+
+  .toast-corner-bl {
+    bottom: 0.55rem;
+    left: 0.4rem;
+  }
+
+  .toast-corner-br {
+    bottom: 0.55rem;
+    right: 0.4rem;
+  }
+
+  .toast-corner-tl::before,
+  .toast-corner-tr::before,
+  .toast-corner-bl::before,
+  .toast-corner-br::before {
+    width: 100%;
+    height: 1px;
+  }
+
+  .toast-corner-tl::after,
+  .toast-corner-tr::after,
+  .toast-corner-bl::after,
+  .toast-corner-br::after {
+    width: 1px;
+    height: 100%;
+  }
+
+  .toast-corner-tl::before,
+  .toast-corner-tl::after {
+    top: 0;
+    left: 0;
+  }
+
+  .toast-corner-tr::before,
+  .toast-corner-tr::after {
+    top: 0;
+    right: 0;
+  }
+
+  .toast-corner-bl::before,
+  .toast-corner-bl::after {
+    bottom: 0;
+    left: 0;
+  }
+
+  .toast-corner-br::before,
+  .toast-corner-br::after {
+    bottom: 0;
+    right: 0;
+  }
+
+  .toast-panel[data-variant="success"] .toast-corner {
+    color: var(--success);
+  }
+
+  .toast-panel[data-variant="error"] .toast-corner {
+    color: var(--destructive);
+  }
+
+  .toast-panel[data-variant="warning"] .toast-corner {
+    color: var(--warning);
+  }
+
+  .toast-panel[data-variant="info"] .toast-corner {
+    color: var(--ring);
+  }
+
+  .toast-panel[data-variant="default"] .toast-corner {
+    color: var(--foreground);
+  }
+
+  .toast-timer {
+    animation-name: toast-timer;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast-panel[data-state="open"],
+    .toast-panel[data-state="closed"],
+    .toast-timer {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.25rem, 0) scale(0.96);
+    filter: blur(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(0, 0.75rem, 0) scale(0.97);
+    filter: blur(3px);
+  }
+}
+
+@keyframes toast-timer {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
